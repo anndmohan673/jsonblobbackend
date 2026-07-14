@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "json-blob-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-03-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "json-blob-db",
+      "database_id": "900085a9-b026-4580-a2cf-1ed7c9d845fc",
+      "migrations_dir": "migrations",
+      // Use the real Cloudflare D1 database during `wrangler dev`
+      // (so data shows up in D1 Studio). Changes affect production data.
+      "remote": true
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "json-blob-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "./node_modules/.bin/wrangler dev",
+    "dev:local-db": "./node_modules/.bin/wrangler dev --local",
+    "deploy": "./node_modules/.bin/wrangler deploy",
+    "types": "./node_modules/.bin/wrangler types",
+    "db:migrate:local": "./node_modules/.bin/wrangler d1 migrations apply json-blob-db --local",
+    "db:migrate:remote": "./node_modules/.bin/wrangler d1 migrations apply json-blob-db --remote"
+  },
+  "dependencies": {
+    "hono": "^4.7.11",
+    "zod": "^3.25.67"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.32",
+    "typescript": "^5.8.3",
+    "wrangler": "^4.110.0"
+  }
+}

@@ -1,0 +1,318 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "JSON Blob API",
+    "description": "Postman collection for the JSON Blob Worker (Hono + D1).\n\nAPI uses only GET and POST (mutations via `/update`, `/patch`, `/delete`).\n\n1. Start the worker: `npm run dev`\n2. Set `baseUrl` (default http://127.0.0.1:8787)\n3. Run **Create Blob** — `blobId` is saved automatically for follow-up requests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8787"
+    },
+    {
+      "key": "blobId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Returns `{ \"ok\": true }` when the Worker is up."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Blobs",
+      "item": [
+        {
+          "name": "Create Blob",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.id) {",
+                  "    pm.collectionVariables.set('blobId', body.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User Preferences\",\n  \"data\": {\n    \"theme\": \"dark\",\n    \"language\": \"en\",\n    \"notifications\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blobs",
+              "host": ["{{baseUrl}}"],
+              "path": ["blobs"]
+            },
+            "description": "Create a blob. `key` is optional — if omitted, it is derived from `name`.\n\nSaves `id` into the `blobId` collection variable on success."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Blob (with explicit key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.id) {",
+                  "    pm.collectionVariables.set('blobId', body.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Settings\",\n  \"key\": \"app-settings\",\n  \"data\": {\n    \"theme\": \"dark\",\n    \"locale\": \"en-US\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blobs",
+              "host": ["{{baseUrl}}"],
+              "path": ["blobs"]
+            },
+            "description": "Create a blob with an explicit `key`."
+          },
+          "response": []
+        },
+        {
+          "name": "List Blobs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/blobs",
+              "host": ["{{baseUrl}}"],
+              "path": ["blobs"]
+            },
+            "description": "List all blobs (full records including `data`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Blob",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/blobs/{{blobId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["blobs", "{{blobId}}"]
+            },
+            "description": "Get a single blob by id. Uses `{{blobId}}` from Create Blob."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Blob",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User Preferences\",\n  \"data\": {\n    \"theme\": \"light\",\n    \"language\": \"en\",\n    \"notifications\": false\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blobs/{{blobId}}/update",
+              "host": ["{{baseUrl}}"],
+              "path": ["blobs", "{{blobId}}", "update"]
+            },
+            "description": "Full replace of `name` and `data`. Increments `version`."
+          },
+          "response": []
+        },
+        {
+          "name": "Partial Update Blob",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"notifications\": true,\n    \"language\": \"fr\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blobs/{{blobId}}/patch",
+              "host": ["{{baseUrl}}"],
+              "path": ["blobs", "{{blobId}}", "patch"]
+            },
+            "description": "Deep-merge `data` (and optional `name`). At least one of `name` or `data` is required. Increments `version`."
+          },
+          "response": []
+        },
+        {
+          "name": "Partial Update Blob (name only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User Preferences (Renamed)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blobs/{{blobId}}/patch",
+              "host": ["{{baseUrl}}"],
+              "path": ["blobs", "{{blobId}}", "patch"]
+            },
+            "description": "Rename a blob without changing `data`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Blob History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/blobs/{{blobId}}/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["blobs", "{{blobId}}", "history"]
+            },
+            "description": "List version history snapshots for a blob (ascending by version)."
+          },
+          "response": []
+        },
+        {
+          "name": "Compare Blob Versions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/blobs/{{blobId}}/compare?from=1&to=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["blobs", "{{blobId}}", "compare"],
+              "query": [
+                { "key": "from", "value": "1" },
+                { "key": "to", "value": "2" }
+              ]
+            },
+            "description": "Deep-compare two history versions of the same blob. Requires existing versions (update/patch first)."
+          },
+          "response": []
+        },
+        {
+          "name": "Compare JSON (ad-hoc)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"left\": {\n    \"theme\": \"dark\",\n    \"language\": \"en\"\n  },\n  \"right\": {\n    \"theme\": \"light\",\n    \"language\": \"en\",\n    \"notifications\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blobs/compare",
+              "host": ["{{baseUrl}}"],
+              "path": ["blobs", "compare"]
+            },
+            "description": "Deep-compare any two JSON values. Returns equal + path-based changes (added / removed / changed)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Blob",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/blobs/{{blobId}}/delete",
+              "host": ["{{baseUrl}}"],
+              "path": ["blobs", "{{blobId}}", "delete"]
+            },
+            "description": "Delete a blob and its history. Returns 204 No Content."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
